@@ -160,3 +160,24 @@ class GraphBuilder:
                 f"FAILED: Could not connect chunk {chunk_id} "
                 f"to entity {entity_id}"
             )
+
+    def document_exists(self, document_id: str) -> bool:
+
+        query = """
+        MATCH (d:Document {id: $document_id})
+        RETURN count(d) > 0 AS exists
+        """
+
+        with self.driver.session(database=self.database) as session:
+
+            result = session.run(
+                query,
+                document_id=document_id
+            )
+
+            record = result.single()
+
+            if record is None:
+                return False
+
+            return record["exists"]

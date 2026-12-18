@@ -24,15 +24,14 @@ class GraphRAGRetriever:
     def retrieve(
         self,
         question: str,
-        entity_name: str = None,
+        entity_name: str | None = None,
         top_k: int = 5,
         max_hops: int = 2,
-        document_id: str = None
+        document_id: str | None = None
     ):
 
         # 1. Detect entity automatically if not provided
-        if not entity_name:
-
+        if entity_name is None:
             entity_name = self.hybrid_search.graph_search.detect_entity(
                 question
             )

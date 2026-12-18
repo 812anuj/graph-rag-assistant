@@ -52,7 +52,7 @@ class GraphSearch:
     def search(
         self,
         entity_name: str,
-        document_id: str = None
+        document_id: str | None = None
     ):
 
         query = """
@@ -146,7 +146,7 @@ class GraphSearch:
         self,
         entity_name: str,
         max_hops: int = 2,
-        document_id: str = None
+        document_id: str | None = None
     ):
 
         if not 1 <= max_hops <= 5:

@@ -14,7 +14,7 @@ class HybridSearch:
         entity_name: str,
         top_k: int = 5,
         max_hops: int = 2,
-        document_id: str = None
+        document_id: str | None = None
     ):
 
         # 1. Retrieve relevant chunks using vector search

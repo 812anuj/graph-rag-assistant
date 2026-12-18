@@ -111,29 +111,31 @@ class SemanticSearch:
         print("All chunk embeddings stored successfully.")
 
 
+    
     def search(
         self,
         question: str,
         top_k: int = 5,
-        document_id: str = None
+        document_id: str | None = None
     ):
-
         query_embedding = self.model.encode(
             question,
             normalize_embeddings=True
         ).tolist()
 
         if document_id:
-
+            # Search only chunks connected to the selected document.
+            # Calculate cosine similarity directly instead of using
+            # the vector index's unsupported document_id filter.
             query = """
-            CYPHER 25
-            MATCH (node:Chunk)
-            SEARCH node IN (
-                VECTOR INDEX chunk_embeddings
-                FOR $embedding
-                WHERE node.document_id = $document_id
-                LIMIT $top_k
-            ) SCORE AS score
+            MATCH (d:Document {id: $document_id})-[:CONTAINS]->(node:Chunk)
+            WHERE node.embedding IS NOT NULL
+
+            WITH node,
+                vector.similarity.cosine(
+                    node.embedding,
+                    $embedding
+                ) AS score
 
             RETURN
                 node.id AS chunk_id,
@@ -143,6 +145,7 @@ class SemanticSearch:
                 score
 
             ORDER BY score DESC
+            LIMIT $top_k
             """
 
             parameters = {
@@ -152,7 +155,7 @@ class SemanticSearch:
             }
 
         else:
-
+            # Search across all indexed documents using the vector index.
             query = """
             CYPHER 25
             MATCH (node:Chunk)
@@ -178,10 +181,9 @@ class SemanticSearch:
             }
 
         with self.driver.session(database=self.database) as session:
-
             result = session.run(query, **parameters)
-
             return [record.data() for record in result]
+
 
 
 # node: Matching Chunk node.
